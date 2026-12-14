@@ -1,0 +1,7 @@
+# Runtime + local dev dependencies (also installed into the Airflow image)
+pyspark==3.5.1
+dbt-core==1.7.9
+dbt-mysql==1.7.0
+mysql-connector-python==8.3.0
+Faker==25.2.0
+pytest==8.2.2

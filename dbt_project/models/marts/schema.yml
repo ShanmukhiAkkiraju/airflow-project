@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "One row per customer, normalized from the clean zone."
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+
+  - name: stg_products
+    description: "One row per product with computed gross margin."
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+      - name: unit_price
+        tests: [not_null]
+
+  - name: stg_orders
+    description: "One row per order."
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: status
+        tests:
+          - accepted_values:
+              values: ["completed", "pending", "cancelled", "returned"]
+
+  - name: stg_order_items
+    description: "One row per order line."
+    columns:
+      - name: order_item_id
+        tests: [not_null, unique]
+      - name: quantity
+        tests: [not_null]
+
+  - name: dim_customers
+    description: "Customer dimension."
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+
+  - name: dim_products
+    description: "Product dimension."
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+
+  - name: fct_order_items
+    description: "Order-line fact, enriched with customer and product keys."
+    columns:
+      - name: order_item_id
+        tests: [not_null, unique]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_orders')
+              field: order_id
+
+  - name: fct_orders
+    description: "Order-grain fact with aggregated revenue."
+    columns:
+      - name: order_id
+        tests: [not_null, unique]

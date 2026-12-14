@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: clean
+    description: "Spark-cleaned tables landed in the MySQL clean schema."
+    schema: "{{ env_var('MYSQL_CLEAN_DB', 'clean') }}"
+    tables:
+      - name: customers
+      - name: products
+      - name: orders
+      - name: order_items
