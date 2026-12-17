@@ -1,4 +1,4 @@
-"""Airflow DAG: CSV -> MySQL raw -> PySpark clean -> dbt marts."""
+"""Airflow DAG: API/CSV -> MySQL raw -> PySpark clean -> dbt marts."""
 
 from datetime import datetime, timedelta
 
@@ -17,16 +17,16 @@ default_args = {
 
 with DAG(
     dag_id="retail_batch_pipeline",
-    description="CSV -> MySQL raw -> PySpark clean -> dbt staging/marts",
+    description="DummyJSON API (fallback: synthetic CSV) -> MySQL raw -> PySpark clean -> dbt staging/marts",
     start_date=datetime(2024, 1, 1),
     schedule="@daily",
     catchup=False,
     default_args=default_args,
     tags=["retail", "batch", "spark", "dbt"],
 ) as dag:
-    generate = BashOperator(
-        task_id="generate_sample_data",
-        bash_command=f"cd {PROJECT_ROOT} && python -m ingestion.generate_sample_data",
+    fetch_api = BashOperator(
+        task_id="fetch_api_data",
+        bash_command=f"cd {PROJECT_ROOT} && python -m ingestion.fetch_api_data --fallback",
     )
 
     load_raw = BashOperator(
@@ -60,4 +60,4 @@ with DAG(
         ),
     )
 
-    generate >> load_raw >> spark_clean >> dbt_run >> dbt_test
+    fetch_api >> load_raw >> spark_clean >> dbt_run >> dbt_test
