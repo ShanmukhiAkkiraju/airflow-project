@@ -72,7 +72,7 @@ def test_fetch_or_generate_falls_back_when_api_fails(tmp_path, monkeypatch):
         calls["dir"] = output_dir
         return output_dir
 
-    monkeypatch.setattr(fetch_api_data, "generate", fake_generate)
+    from ingestion import generate_sample_data; monkeypatch.setattr(generate_sample_data, "generate", fake_generate)
     result = fetch_api_data.fetch_or_generate(tmp_path)
     assert result == tmp_path
     assert calls["dir"] == tmp_path
